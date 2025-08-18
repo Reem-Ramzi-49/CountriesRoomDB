@@ -1,80 +1,81 @@
 package com.example.countriesroomdb;
 
 import android.content.Context;
+import android.content.Intent;
 import android.view.LayoutInflater;
-import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.countriesroomdb.databinding.ItemCountryBinding;
 
-import java.util.ArrayList;
+public class CountryAdapter extends ListAdapter<Country, CountryAdapter.MyHolder> {
 
-public class CountryAdapter extends RecyclerView.Adapter <CountryAdapter.MyHolder> {
+    private final Context context;
 
-    Context context ;
-    ArrayList<Country> countryArrayList ;
-    CountryListner countryListner ;
-
-    public CountryAdapter(Context context, ArrayList<Country> countryArrayList) {
+    public CountryAdapter(Context context) {
+        super(DIFF_CALLBACK);
         this.context = context;
-        this.countryArrayList = countryArrayList;
-    }
-
-    public CountryAdapter(Context context, ArrayList<Country> countryArrayList, CountryListner countryListner) {
-        this.context = context;
-        this.countryArrayList = countryArrayList;
-        this.countryListner = countryListner;
     }
 
     @NonNull
     @Override
     public MyHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        ItemCountryBinding binding =ItemCountryBinding.inflate(LayoutInflater.from(parent.getContext()) , parent ,false);
-
+        ItemCountryBinding binding = ItemCountryBinding.inflate(
+                LayoutInflater.from(parent.getContext()), parent, false
+        );
         return new MyHolder(binding);
     }
 
     @Override
     public void onBindViewHolder(@NonNull MyHolder holder, int position) {
-        int pos = position ;
-        Country country =countryArrayList.get(pos);
+        Country country = getItem(position);
 
-        holder.NameCountry.setText(country.getNameCountry());
-        holder.CapitalCountry.setText(country.getCapitalCountry());
-        holder.ImgFlag.setImageResource(country.getImgFlag());
+        holder.binding.tvName.setText(country.getNameCountry());
+        holder.binding.tvCapital.setText(country.getCapitalCountry());
+//        holder.binding.tvDescription.setText(country.getDescription());
+        holder.binding.imgFlag.setImageResource(country.getImgFlag());
 
-        //ميثود تعديل العنصر
-        holder.Edit.setOnClickListener(view -> {
-            countryListner.OnEdit(pos);
-        });
-
-        //ميثود حذف العنصر
-        holder.Delete.setOnClickListener(view -> {
-            countryListner.OnDelete(pos);
+        // فتح صفحة التفاصيل فقط
+        holder.itemView.setOnClickListener(v -> {
+            Intent intent = new Intent(context, DetailsCountry.class);
+            intent.putExtra("id", country.getId());
+            intent.putExtra("name", country.getNameCountry());
+            intent.putExtra("capital", country.getCapitalCountry());
+            intent.putExtra("flag", country.getImgFlag());
+            intent.putExtra("description", country.getDescription());
+            context.startActivity(intent);
         });
     }
 
-    @Override
-    public int getItemCount() {
-        return countryArrayList.size();
-    }
+    public static final DiffUtil.ItemCallback<Country> DIFF_CALLBACK =
+            new DiffUtil.ItemCallback<Country>() {
+                @Override
+                public boolean areItemsTheSame(@NonNull Country oldItem, @NonNull Country newItem) {
+                    return oldItem.getId() == newItem.getId();
+                }
 
-    public class MyHolder extends RecyclerView.ViewHolder {
-        TextView NameCountry , CapitalCountry ;
-        ImageView ImgFlag  , Edit ,Delete;
+                @Override
+                public boolean areContentsTheSame(@NonNull Country oldItem, @NonNull Country newItem) {
+                    return oldItem.equals(newItem);
+                }
+            };
+
+    static class MyHolder extends RecyclerView.ViewHolder {
+
+        ItemCountryBinding binding;
+
         public MyHolder(ItemCountryBinding binding) {
             super(binding.getRoot());
-
-            NameCountry =binding.tvName ;
-            CapitalCountry =binding.tvCapital ;
-            ImgFlag =binding.imgFlag ;
-            Edit=binding.btnEdit ;
-            Delete=binding.btnDelete ;
+            this.binding =binding ;
+//            tvName=binding.tvName ;
+//            tvCapital=binding.tvCapital;
+//            imgFlag=binding.imgFlag;
 
 
         }

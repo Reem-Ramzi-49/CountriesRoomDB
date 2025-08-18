@@ -5,6 +5,8 @@ import androidx.room.PrimaryKey;
 
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Objects;
+
 @Entity(tableName = "CountryTable")
   public class Country {
 
@@ -16,8 +18,11 @@ import org.jetbrains.annotations.NotNull;
     @NotNull
     private  String capitalCountry ;
 
-    private  int ImgFlag ;
 
+    @NotNull
+    private  String description ;
+
+    private  int ImgFlag ;
 
     private  int Edit ;
     private  int Delete ;
@@ -30,12 +35,11 @@ import org.jetbrains.annotations.NotNull;
     }
 
 
-    public Country(String nameCountry, String capitalCountry, int imgFlag, int edit, int delete) {
+    public Country(@NotNull String nameCountry, @NotNull String capitalCountry, @NotNull String description, int imgFlag) {
         this.nameCountry = nameCountry;
         this.capitalCountry = capitalCountry;
+        this.description = description;
         ImgFlag = imgFlag;
-        Edit = edit;
-        Delete = delete;
     }
 
 
@@ -71,6 +75,15 @@ import org.jetbrains.annotations.NotNull;
         this.ImgFlag = ImgFlag;
     }
 
+    public @NotNull String getDescription() {
+        return description;
+    }
+
+    public void setDescription(@NotNull String description) {
+        this.description = description;
+    }
+
+
     public int getEdit() {
         return Edit;
     }
@@ -85,5 +98,35 @@ import org.jetbrains.annotations.NotNull;
 
     public void setDelete(int delete) {
         Delete = delete;
+    }
+
+    @Override
+    public String toString() {
+        return "Country{" +
+                "id=" + id +
+                ", nameCountry='" + nameCountry + '\'' +
+                ", capitalCountry='" + capitalCountry + '\'' +
+                ", description='" + description + '\'' +
+                '}';
+    }
+
+
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+
+        Country country = (Country) o;
+
+        return id == country.id &&
+                 Objects.equals(nameCountry, country.nameCountry) &&
+                Objects.equals(capitalCountry, country.capitalCountry) &&
+                Objects.equals(description, country.description);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, nameCountry, capitalCountry, description ); // ✅ int بينحسب عادي
     }
 }

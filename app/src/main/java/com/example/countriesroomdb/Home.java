@@ -2,40 +2,57 @@ package com.example.countriesroomdb;
 
 import android.os.Bundle;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.countriesroomdb.databinding.ActivityHomeBinding;
-import com.example.countriesroomdb.databinding.ActivityMainBinding;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class Home extends AppCompatActivity {
-ActivityHomeBinding binding ;
+
+    private ActivityHomeBinding binding;
+    private CountryAdapter adapter;
+    private CountryViewModel viewModel;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
-        binding= ActivityHomeBinding.inflate(getLayoutInflater());
+        binding = ActivityHomeBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
 
-
-
-        ArrayList<Country> countryArrayList =new ArrayList<>();
-//        countryArrayList.add(new Country("Palestin","Qudes", android.R.drawable.presence_audio_busy));
-//        countryArrayList.add(new Country("Palestin","Qudes", android.R.drawable.checkbox_on_background));
-
-        binding.rvCountries.setAdapter(new CountryAdapter(this , countryArrayList));
+        // 1- إعداد الأدابتر والـ RecyclerView
+        adapter = new CountryAdapter(this);
         binding.rvCountries.setLayoutManager(new LinearLayoutManager(this));
+        binding.rvCountries.setAdapter(adapter);
 
+        // 2- إعداد الـ ViewModel
+        viewModel = new ViewModelProvider(this).get(CountryViewModel.class);
+
+        // 3- مراقبة البيانات من Room
+        viewModel.getAllCountry().observe(this, countries -> {
+            adapter.submitList(countries); // يتحدث الرسايكل مباشرة
+
+         });
+
+        // 4- إدخال بيانات افتراضية مرة واحدة فقط (لو قاعدة البيانات فاضية)
+        viewModel.getAllCountry().observe(this, countries -> {
+//            if (countries.isEmpty()) {
+//                insertInitialData();
+//            }
+        });
     }
+
+//    private void insertInitialData() {
+//        List<Country> initialCountries = new ArrayList<>();
+//        initialCountries.add(new Country("Palestine", "Jerusalem",  "The heart of the world." ,R.drawable.palestine));
+//        initialCountries.add(new Country("Jordan", "Amman",  "Hashemite Kingdom of Jordan." ,  R.drawable.jordan));
+//        initialCountries.add(new Country("Egypt", "Cairo",  "Land of the Pharaohs.",   R.drawable.egypt));
+//
+//        for (Country c : initialCountries) {
+//            viewModel.insertCountry(c);
+//        }
+//    }
 }

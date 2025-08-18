@@ -10,7 +10,7 @@ public class CountryRepository {
     private  CountryDao countryDao ;
     private LiveData<List<Country>> allCountry ;
 
-    public CountryRepository(Application application) {
+    public CountryRepository (Application application) {
         CountryRoomDB db =CountryRoomDB.getDatabase(application);
         countryDao=db.countryDao();
         allCountry=countryDao.getAllCountry();
