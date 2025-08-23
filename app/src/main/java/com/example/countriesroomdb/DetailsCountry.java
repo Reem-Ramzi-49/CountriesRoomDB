@@ -5,6 +5,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.example.countriesroomdb.databinding.ActivityDetailsCountryBinding;
 import com.example.countriesroomdb.databinding.DialogEditCountryBinding;
@@ -12,7 +13,7 @@ import com.example.countriesroomdb.databinding.DialogEditCountryBinding;
 public class DetailsCountry extends AppCompatActivity {
 
     private ActivityDetailsCountryBinding binding;
-    private CountryRoomDB db;
+    private CountryViewModel viewModel;
     private Country country;
 
     @Override
@@ -21,13 +22,13 @@ public class DetailsCountry extends AppCompatActivity {
         binding = ActivityDetailsCountryBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        db = CountryRoomDB.getDatabase(this);
+         viewModel = new ViewModelProvider(this).get(CountryViewModel.class);
 
-        // استلام id
         int id = getIntent().getIntExtra("id", -1);
 
         if (id != -1) {
             new Thread(() -> {
+                CountryRoomDB db = CountryRoomDB.getDatabase(this);
                 country = db.countryDao().getCountryById(id);
                 if (country != null) {
                     runOnUiThread(() -> {
@@ -40,17 +41,11 @@ public class DetailsCountry extends AppCompatActivity {
             }).start();
         }
 
+         binding.btnBack.setOnClickListener(view -> finish());
 
-        // ✅ زر الرجوع يوضع هنا في onCreate مباشرة
-        binding.btnBack.setOnClickListener(view -> {
-            finish(); // يغلق الصفحة ويرجع للشاشة السابقة
-        });
+         binding.btnDeleteDetail.setOnClickListener(v -> showDeleteDialog());
 
-        // زر الحذف
-        binding.btnDeleteDetail.setOnClickListener(v -> showDeleteDialog());
-
-        // زر التعديل
-        binding.btnEditDetail.setOnClickListener(v -> showEditDialog());
+         binding.btnEditDetail.setOnClickListener(v -> showEditDialog());
     }
 
     private void showDeleteDialog() {
@@ -64,25 +59,16 @@ public class DetailsCountry extends AppCompatActivity {
 
     private void deleteCountry() {
         if (country != null) {
-            new Thread(() -> {
-                db.countryDao().DeleteCountry(country);
-                runOnUiThread(() -> {
-                    Toast.makeText(this, "Country deleted successfully ✅", Toast.LENGTH_SHORT).show();
-                    finish();
-                });
-            }).start();
+            viewModel.DeleteCountry(country);
+            Toast.makeText(this, "Country deleted successfully ", Toast.LENGTH_SHORT).show();
+            finish();
         }
-
-
-
     }
-
 
     private void showEditDialog() {
         DialogEditCountryBinding dialogBinding = DialogEditCountryBinding.inflate(getLayoutInflater());
 
-        // تعبئة القيم الحالية
-        dialogBinding.etNameEdit.setText(country.getNameCountry());
+         dialogBinding.etNameEdit.setText(country.getNameCountry());
         dialogBinding.etCapitalEdit.setText(country.getCapitalCountry());
         dialogBinding.etDescEdit.setText(country.getDescription());
 
@@ -95,26 +81,19 @@ public class DetailsCountry extends AppCompatActivity {
 
         dialog.show();
 
-        // تغيير الزر Save ليتأكد قبل الإغلاق
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            // تحديث القيم
-            country.setNameCountry(dialogBinding.etNameEdit.getText().toString().trim());
+             country.setNameCountry(dialogBinding.etNameEdit.getText().toString().trim());
             country.setCapitalCountry(dialogBinding.etCapitalEdit.getText().toString().trim());
             country.setDescription(dialogBinding.etDescEdit.getText().toString().trim());
 
-            // تحديث في قاعدة البيانات
-            new Thread(() -> {
-                db.countryDao().EditCountry(country);
-                runOnUiThread(() -> {
-                    // تحديث شاشة التفاصيل مباشرة
-                    binding.tvNameDetail.setText(country.getNameCountry());
-                    binding.tvCapitalDetail.setText(country.getCapitalCountry());
-                    binding.tvDescriptionDetail.setText(country.getDescription());
+             viewModel.EditCountry(country);
 
-                    Toast.makeText(this, "Country updated successfully ✅", Toast.LENGTH_SHORT).show();
-                    dialog.dismiss();
-                });
-            }).start();
+             binding.tvNameDetail.setText(country.getNameCountry());
+            binding.tvCapitalDetail.setText(country.getCapitalCountry());
+            binding.tvDescriptionDetail.setText(country.getDescription());
+
+            Toast.makeText(this, "Country updated successfully ", Toast.LENGTH_SHORT).show();
+            dialog.dismiss();
         });
     }
 }

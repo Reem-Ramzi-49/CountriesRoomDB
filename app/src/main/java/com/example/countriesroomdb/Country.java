@@ -127,6 +127,6 @@ import java.util.Objects;
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, nameCountry, capitalCountry, description ); // ✅ int بينحسب عادي
+        return Objects.hash(id, nameCountry, capitalCountry, description );
     }
 }

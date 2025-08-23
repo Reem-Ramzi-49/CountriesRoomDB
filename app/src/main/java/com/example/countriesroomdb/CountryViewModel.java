@@ -22,11 +22,11 @@ public class CountryViewModel extends AndroidViewModel {
         countryRepository.insertCountry(country);
     }
 
-  void EditCountry(Country country){
+   void EditCountry(Country country){
         countryRepository.EditCountry(country);
     }
 
-  void DeleteCountry(Country country){
+   void DeleteCountry(Country country){
         countryRepository.DeleteCountry(country);
     }
 

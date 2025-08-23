@@ -38,11 +38,9 @@ public class CountryAdapter extends ListAdapter<Country, CountryAdapter.MyHolder
 
         holder.binding.tvName.setText(country.getNameCountry());
         holder.binding.tvCapital.setText(country.getCapitalCountry());
-//        holder.binding.tvDescription.setText(country.getDescription());
-        holder.binding.imgFlag.setImageResource(country.getImgFlag());
+         holder.binding.imgFlag.setImageResource(country.getImgFlag());
 
-        // فتح صفحة التفاصيل فقط
-        holder.itemView.setOnClickListener(v -> {
+         holder.itemView.setOnClickListener(v -> {
             Intent intent = new Intent(context, DetailsCountry.class);
             intent.putExtra("id", country.getId());
             intent.putExtra("name", country.getNameCountry());

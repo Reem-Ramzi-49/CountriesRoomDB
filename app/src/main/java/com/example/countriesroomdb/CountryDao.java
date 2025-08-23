@@ -25,7 +25,7 @@ public interface CountryDao {
     @Query("Select * from CountryTable")
     LiveData<List<Country>> getAllCountry ();
 
-    @Query("SELECT * FROM countrytable WHERE id = :id LIMIT 1")
+    @Query("SELECT * FROM countrytable WHERE id = :id")
     Country getCountryById(int id);
 
 
