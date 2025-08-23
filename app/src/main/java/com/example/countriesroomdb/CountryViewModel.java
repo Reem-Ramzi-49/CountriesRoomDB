@@ -10,12 +10,12 @@ import java.util.List;
 
 public class CountryViewModel extends AndroidViewModel {
     private CountryRepository countryRepository;
-    private LiveData<List<Country>> allCountry ;
+//    private LiveData<List<Country>> allCountry ;
 
     public CountryViewModel(@NonNull Application application) {
         super(application);
         countryRepository =new CountryRepository(application);
-        allCountry = countryRepository.getAllCountry();
+//        allCountry = countryRepository.getAllCountry();
     }
 
     void insertCountry(Country country){

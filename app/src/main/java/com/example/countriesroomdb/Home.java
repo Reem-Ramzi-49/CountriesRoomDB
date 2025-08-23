@@ -23,7 +23,7 @@ public class Home extends AppCompatActivity {
         binding = ActivityHomeBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-         adapter = new CountryAdapter(this);
+        adapter = new CountryAdapter(this);
         binding.rvCountries.setLayoutManager(new LinearLayoutManager(this));
         binding.rvCountries.setAdapter(adapter);
 
